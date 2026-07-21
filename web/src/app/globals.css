@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f6f4ef;
+  --panel: #ffffff;
+  --ink: #1e2530;
+  --ink-soft: #5b6472;
+  --line: #e4e0d6;
+  --navy: #16233b;
+  --navy-2: #223458;
+  --gold: #b8863f;
+  --gold-soft: #e9d6b1;
+  --teal: #2f6e63;
+  --teal-soft: #d9eae5;
+  --red: #a8412e;
+  --red-soft: #f3dbd4;
+  --amber: #c7902e;
+  --amber-soft: #f4e5c7;
+  --grey: #8b93a1;
+  --grey-soft: #e7e9ec;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-grey: var(--grey);
+  --color-grey-soft: var(--grey-soft);
+  --font-sans: var(--font-vazirmatn);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-vazirmatn), "Segoe UI", Tahoma, Arial, sans-serif;
+  line-height: 1.7;
+}

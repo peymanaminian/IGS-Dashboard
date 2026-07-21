@@ -1,0 +1,100 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// نقش کاربر: ادمین (دسترسی کامل به هر ۵ حوزه) یا مدیر دپارتمان (فقط دیتای دپارتمان خودش)
+enum Role {
+  ADMIN
+  DEPARTMENT_MANAGER
+}
+
+// نگاشت کد دو‌حرفی پرونده -> دپارتمان (بخش ۲.۳ سند مفروضات)
+enum Department {
+  SITE_OPERATIONS // سایت و عملیات (OI, PI)
+  COMPLIANCE_INSPECTION // ارزیابی انطباق (CA, CM)
+  MACHINERY_EQUIPMENT_INSPECTION // بازرسی ماشین‌آلات و تجهیزات (EI, AI)
+  GOODS_SHIP_INSPECTION // بازرسی کالا و کشتی (CV)
+  SPECIAL_DEVELOPMENT // توسعه ویژه (TV)
+}
+
+enum Domain {
+  REVENUE
+  RECEIVABLES
+  HR
+  COST
+  PERFORMANCE
+}
+
+enum UploadStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+}
+
+model User {
+  id           String      @id @default(cuid())
+  username     String      @unique
+  fullName     String
+  passwordHash String
+  role         Role
+  department   Department?
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  uploads Upload[]
+
+  @@map("users")
+}
+
+model Upload {
+  id           String       @id @default(cuid())
+  domain       Domain
+  fileType     String? // زیرنوع تشخیص‌داده‌شده از محتوا: net / kosorat / financial_ledger / sales / hr_attendance / ...
+  originalName String
+  storagePath  String
+  status       UploadStatus @default(PENDING)
+  errorMessage String?
+  rowCount     Int?
+
+  uploadedById String
+  uploadedBy   User   @relation(fields: [uploadedById], references: [id])
+
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+
+  @@index([domain, status])
+  @@map("uploads")
+}
+
+// عکس‌فوری روزانه/دوره‌ای شاخص‌های ترکیبی صفحه اصلی، برای نمودار روند (جایگزین localStorage)
+model DashboardSnapshot {
+  id String @id @default(cuid())
+
+  reportDateJalali String // تاریخ گزارش/چاپ به‌صورت جلالی، کلید دوره
+  reportDate       DateTime // همان تاریخ به‌صورت میلادی برای مرتب‌سازی
+
+  netReceivables        Decimal  @db.Decimal(18, 2)
+  totalSales            Decimal  @db.Decimal(18, 2)
+  receivablesToSales    Decimal  @db.Decimal(9, 6)
+  dso                   Decimal? @db.Decimal(9, 2)
+  liquidityRisk         Decimal? @db.Decimal(9, 6)
+  customerConcentration Decimal? @db.Decimal(9, 6)
+  invoiceMatchRate      Decimal? @db.Decimal(9, 6)
+
+  sourceUploadId String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([reportDateJalali])
+  @@map("dashboard_snapshots")
+}
