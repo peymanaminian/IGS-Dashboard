@@ -59,7 +59,7 @@ model User {
 model Upload {
   id           String       @id @default(cuid())
   domain       Domain
-  fileType     String? // زیرنوع تشخیص‌داده‌شده از محتوا: net / kosorat / financial_ledger / sales / hr_attendance / ...
+  fileType     String? // زیرنوع تشخیص‌داده‌شده از محتوا: sales_invoices / financial_ledger / hr_attendance / ...
   originalName String
   storagePath  String
   status       UploadStatus @default(PENDING)
@@ -72,8 +72,70 @@ model Upload {
   createdAt   DateTime  @default(now())
   processedAt DateTime?
 
+  salesInvoiceRows       SalesInvoiceRow[]
+  financialLedgerEntries FinancialLedgerEntry[]
+
   @@index([domain, status])
   @@map("uploads")
+}
+
+// یک ردیف از «گزارش کلی موزاییکی مشتری» (Invc_621KoliMoshtryExcel) — منبع مشترک هم برای
+// دامنه درآمد (ستون invoiceAfterDiscount) و هم دامنه مطالبات (ستون netReceivable + کسورات).
+model SalesInvoiceRow {
+  id       String @id @default(cuid())
+  uploadId String
+  upload   Upload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+
+  invoiceNo        String
+  customerRaw      String
+  caseCode         String?
+  costCenterCode   String?
+  costCenterDesc   String?
+  subject          String?
+  dateJalali       String?
+  cancelDateJalali String?
+  isCancelled      Boolean @default(false)
+
+  totalAmount          Decimal @db.Decimal(18, 2) // مبلغ کل ریالی
+  invoiceAfterDiscount Decimal @db.Decimal(18, 2) // مبلغ صورتحساب پس از تخفیف ریالی — معیار «فروش»
+  tax                  Decimal @db.Decimal(18, 2)
+  netReceivable        Decimal @db.Decimal(18, 2) // خالص قابل دریافت ریالی
+  totalReceived        Decimal @db.Decimal(18, 2)
+  insuranceDeduction   Decimal @db.Decimal(18, 2)
+  retentionDeduction   Decimal @db.Decimal(18, 2)
+  advanceDeduction     Decimal @db.Decimal(18, 2)
+  otherDeduction       Decimal @db.Decimal(18, 2)
+  currency             String?
+
+  createdAt DateTime @default(now())
+
+  @@index([uploadId])
+  @@index([caseCode])
+  @@index([customerRaw])
+  @@map("sales_invoice_rows")
+}
+
+// یک تراکنش از دفتر معین مالی (حساب‌های ۶۰۱ برای درآمد، ۱۲۱/۱۳۱ برای مطالبات) —
+// از هر دو فرمت پشتیبانی‌شده (ستون‌های ACCCODE/BEDF/BESF یا ستون‌های فارسی «حساب در آرتیکل»)
+// در پارس نرمال می‌شود.
+model FinancialLedgerEntry {
+  id       String @id @default(cuid())
+  uploadId String
+  upload   Upload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+
+  accountCode String
+  debit       Decimal @db.Decimal(18, 2)
+  credit      Decimal @db.Decimal(18, 2)
+  dateJalali  String?
+  docNumber   String?
+  journalNote String?
+  customerRaw String?
+
+  createdAt DateTime @default(now())
+
+  @@index([uploadId])
+  @@index([accountCode])
+  @@map("financial_ledger_entries")
 }
 
 // عکس‌فوری روزانه/دوره‌ای شاخص‌های ترکیبی صفحه اصلی، برای نمودار روند (جایگزین localStorage)

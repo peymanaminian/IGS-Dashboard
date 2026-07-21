@@ -42,3 +42,6 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# uploaded excel files — contain real company/customer data, never commit
+/var/uploads
