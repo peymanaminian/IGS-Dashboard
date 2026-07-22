@@ -5,7 +5,7 @@ export const DOMAIN_META: Record<
   { label: string; href: string; icon: string; isBuilt: boolean }
 > = {
   [Domain.RECEIVABLES]: { label: "مطالبات", href: "/receivables", icon: "💰", isBuilt: true },
-  [Domain.REVENUE]: { label: "درآمد", href: "/revenue", icon: "📈", isBuilt: false },
+  [Domain.REVENUE]: { label: "درآمد", href: "/revenue", icon: "📈", isBuilt: true },
   [Domain.HR]: { label: "منابع انسانی", href: "/hr", icon: "👥", isBuilt: false },
   [Domain.COST]: { label: "هزینه و سود و زیان", href: "/cost", icon: "🧾", isBuilt: false },
   [Domain.PERFORMANCE]: { label: "عملکرد", href: "/performance", icon: "🎯", isBuilt: false },
